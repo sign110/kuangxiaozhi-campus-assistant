@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7568df">
+<title>矿小智 kuangxiaozhi V1.4｜AI校园通知与任务管理助手</title>
+<style>
+:root{
+  --bg:#f6f7ff;--surface:#fff;--surface-2:#f8f9ff;--text:#26304a;--muted:#7d86a3;
+  --primary:#786be7;--primary-dark:#6255cf;--mint:#43b99a;--blue:#64a9e8;--peach:#f2ad78;
+  --line:#e9eaf5;--shadow:0 12px 35px rgba(74,75,135,.09);--radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 10% 0%,#eeeaff 0,transparent 28%),radial-gradient(circle at 100% 15%,#e7f8f3 0,transparent 25%),var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1440px;margin:0 auto;padding:22px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px}
+.sidebar{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:25px;padding:22px 16px;box-shadow:var(--shadow);height:calc(100vh - 44px);min-height:650px;position:sticky;top:22px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 26px}
+.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#7c6ee8,#7dcfc0);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 8px 18px #8b80df55}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:.3px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.nav-label{font-size:11px;color:#a0a6bd;padding:8px 12px 10px;letter-spacing:1.5px}
+.nav{display:grid;gap:7px}
+.nav button{border:0;background:transparent;color:#737d9b;text-align:left;padding:13px 14px;border-radius:13px;display:flex;align-items:center;gap:12px;font-size:14px;transition:.2s}
+.nav button:hover{background:#f4f3ff;color:var(--primary)}
+.nav button.active{background:linear-gradient(110deg,#eeeaff,#e9f8f4);color:#6257cf;font-weight:700}
+.nav-icon{font-size:18px;width:22px;text-align:center}
+.side-bottom{margin-top:auto;background:linear-gradient(145deg,#f0edff,#e9faf5);border-radius:17px;padding:15px}
+.side-bottom strong{font-size:13px}.side-bottom p{font-size:11px;color:var(--muted);line-height:1.65;margin:7px 0 12px}
+.side-bottom button{border:0;background:#fff;color:#6d60d7;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:700}
+.main{min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 22px;gap:12px}
+.page-title{font-size:25px;font-weight:800;margin:0;letter-spacing:.2px}.page-sub{font-size:12px;color:var(--muted);margin-top:6px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.date-pill{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:13px;color:#75809d;font-size:12px;white-space:nowrap}
+.avatar{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#b9adff,#8bd8c6);display:grid;place-items:center;color:white;font-weight:800}
+.page{display:none;animation:fade .25s ease}.page.active{display:block}
+@keyframes fade{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{border-radius:25px;padding:27px 30px;background:linear-gradient(115deg,#8174ed 0%,#8c9aee 52%,#75cdb6 100%);color:white;box-shadow:0 15px 32px #8277dc33;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff30;border-radius:50%;right:4%;top:-125px;box-shadow:0 0 0 28px #ffffff0c,0 0 0 58px #ffffff0a}
+.hero-content{position:relative;z-index:1;max-width:650px}
+.hero-tag{font-size:11px;letter-spacing:1.8px;opacity:.85}
+.hero h2{font-size:25px;margin:12px 0 8px;line-height:1.4}
+.hero p{font-size:13px;line-height:1.8;opacity:.9;margin:0 0 18px}
+.hero-buttons{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover{transform:translateY(-1px);filter:brightness(.99)}
+.btn-white{background:#fff;color:#6b60d5;box-shadow:0 5px 12px #4e42a422}
+.btn-glass{background:#ffffff25;color:#fff;border:1px solid #ffffff55}
+.btn-primary{background:linear-gradient(120deg,#8173e8,#6c9de8);color:#fff;box-shadow:0 7px 15px #8173e833}
+.btn-soft{background:#f0efff;color:#6d61d6}
+.btn-mint{background:#e7f8f2;color:#299878}
+.btn-danger{background:#fff0f1;color:#d66c78}
+.btn-line{background:#fff;border:1px solid var(--line);color:#707b99}
+.btn-small{padding:8px 11px;font-size:11px;border-radius:9px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.stat-card{background:#fff;border:1px solid #fff;border-radius:18px;padding:17px 18px;box-shadow:var(--shadow)}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px}
+.stat-value{font-size:27px;font-weight:800;margin-top:10px;letter-spacing:-.5px}
+.stat-note{font-size:10px;color:#a0a7bd;margin-top:3px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:16px}
+.panel{background:#fff;border:1px solid #fff;border-radius:20px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.panel-title{font-size:15px;font-weight:800;margin:0}.panel-desc{font-size:11px;color:var(--muted);margin-top:5px}
+.text-link{border:0;background:transparent;color:#786be0;font-size:11px;font-weight:700}
+.task-list{display:grid;gap:9px}
+.task-row{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid #f0f1f8;border-radius:13px;background:#fdfdff}
+.task-check{appearance:none;width:18px;height:18px;border:1.7px solid #c9cce0;border-radius:6px;flex:0 0 auto;margin:2px 0 0;cursor:pointer;position:relative}
+.task-check:checked{background:#72c7ae;border-color:#72c7ae}
+.task-check:checked:after{content:"✓";position:absolute;color:white;font-size:12px;font-weight:800;left:3px;top:-1px}
+.task-main{min-width:0;flex:1}.task-name{font-size:12px;font-weight:700;line-height:1.5}.task-row.done .task-name{text-decoration:line-through;color:#a6abc0}
+.task-meta{font-size:10px;color:#9aa1b8;margin-top:5px;display:flex;gap:9px;flex-wrap:wrap}
+.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#f0efff;color:#7669d8;white-space:nowrap}
+.pill.mint{background:#e9f8f2;color:#329a7b}.pill.orange{background:#fff4e9;color:#d28a48}.pill.red{background:#fff0f1;color:#d76b7a}
+.notice-mini{padding:12px 0;border-bottom:1px solid #f0f1f7}.notice-mini:last-child{border:0}
+.notice-mini strong{font-size:12px;display:block;line-height:1.5}.notice-mini span{font-size:10px;color:#9ba2b7;display:block;margin-top:5px}
+.quick-tips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.tip-card{background:linear-gradient(135deg,#fff,#f7f6ff);border:1px solid #efeffa;border-radius:16px;padding:15px}
+.tip-icon{font-size:20px}.tip-card strong{display:block;font-size:12px;margin:8px 0 4px}.tip-card span{font-size:10px;color:var(--muted);line-height:1.6}
+.section-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:16px}
+.field{display:grid;gap:7px;margin-bottom:14px}.field label{font-size:12px;font-weight:700;color:#5e6887}
+.input,.textarea,.select{width:100%;border:1px solid #e8eaf4;border-radius:12px;padding:12px 13px;background:#fcfcff;color:var(--text);outline:none;font-size:12px;transition:.2s}
+.input:focus,.textarea:focus,.select:focus{border-color:#9a90ed;box-shadow:0 0 0 3px #8b7eea18}
+.textarea{min-height:205px;resize:vertical;line-height:1.8}
+.hint{font-size:10px;color:#9ba2b7;line-height:1.6}
+.parse-actions{display:flex;gap:9px;flex-wrap:wrap}
+.result-box{display:none;margin-top:17px;border:1px solid #e9e7ff;background:linear-gradient(145deg,#fbfaff,#f7fffc);border-radius:17px;padding:17px}
+.result-box.show{display:block}
+.result-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.result-head strong{font-size:13px}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-grid .field{margin:0}
+.result-grid .full{grid-column:1/-1}
+.generated-tasks{display:grid;gap:7px;margin:10px 0 14px}
+.generated-task{display:flex;gap:8px;align-items:center;font-size:11px;color:#69738e;background:#fff;padding:9px;border-radius:10px;border:1px solid #eef0f7}
+.generated-task input[type=checkbox]{accent-color:#796de4;flex:0 0 auto}.task-edit-input{flex:1;min-width:0;border:1px solid #eceef6;border-radius:7px;padding:6px 8px;font-size:11px;color:#59637e;background:#fff}
+
+.file-import-panel{border:1px solid #ecebfa;background:linear-gradient(145deg,#fbfaff,#f5fffb);border-radius:17px;padding:15px;margin:0 0 16px}
+.upload-zone{border:1.5px dashed #bdb7ef;background:#fff;border-radius:14px;padding:19px 14px;text-align:center;cursor:pointer;transition:.2s}
+.upload-zone:hover,.upload-zone.dragover{border-color:#786be7;background:#f7f5ff;box-shadow:0 0 0 3px #8b7eea12}
+.upload-zone .upload-icon{font-size:25px;margin-bottom:6px}
+.upload-zone strong{display:block;font-size:12px;color:#56607e}
+.upload-zone span{display:block;font-size:10px;color:#929ab1;margin-top:5px;line-height:1.6}
+.file-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.file-list{display:grid;gap:7px;margin-top:10px}
+.file-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#fff;border:1px solid #eff0f7;border-radius:10px;font-size:11px;color:#66708c}
+.file-item-name{min-width:0;overflow-wrap:anywhere}
+.file-item-size{color:#a0a7bd;white-space:nowrap;font-size:10px}
+.import-status{font-size:10px;color:#7c86a0;line-height:1.7;margin-top:9px;white-space:pre-wrap}
+.import-progress{width:100%;height:7px;margin-top:8px;accent-color:#786be7}
+.file-note{font-size:10px;color:#969eb4;line-height:1.65;margin-top:9px}
+
+.info-card{background:linear-gradient(145deg,#f0efff,#edfaf5);border-radius:17px;padding:17px;margin-bottom:13px}
+.info-card h3{font-size:13px;margin:0 0 7px}.info-card p{font-size:11px;color:#78829d;line-height:1.7;margin:0}
+.step{display:flex;gap:10px;margin:13px 0;align-items:flex-start}.step-num{width:23px;height:23px;border-radius:8px;background:#eae8ff;color:#786be0;font-size:11px;font-weight:800;display:grid;place-items:center;flex:0 0 auto}
+.step div:last-child{font-size:11px;color:#7c86a0;line-height:1.6}.step b{color:#4b5574;display:block;margin-bottom:2px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.toolbar .input{max-width:260px}.toolbar .select{max-width:160px}
+.task-card{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #eff0f7;border-radius:15px;margin-bottom:9px;background:#fff}
+.task-card .task-main{flex:1}.task-actions{display:flex;gap:5px;flex-wrap:wrap}
+.empty{padding:35px 15px;text-align:center;color:#9aa1b8;font-size:12px}.empty .empty-icon{font-size:30px;margin-bottom:9px}
+.archive-card{border:1px solid #eff0f7;border-radius:15px;padding:15px;margin-bottom:10px;background:#fff}
+.archive-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.archive-title{font-size:13px;font-weight:800;line-height:1.5}.archive-snippet{font-size:11px;color:#8b94ad;line-height:1.7;margin:8px 0}
+.archive-meta{font-size:10px;color:#a1a7bb;display:flex;gap:12px;flex-wrap:wrap}
+.data-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.data-card{border:1px solid #eff0f7;border-radius:16px;padding:17px;background:#fff}
+.data-card .big-icon{font-size:23px}.data-card h3{font-size:13px;margin:9px 0 5px}.data-card p{font-size:11px;color:#8a93ab;line-height:1.7;min-height:38px}
+.footer-note{font-size:10px;color:#a2a8ba;line-height:1.7;margin-top:18px}
+.toast{position:fixed;right:24px;bottom:24px;z-index:50;background:#29334e;color:#fff;padding:12px 17px;border-radius:12px;font-size:12px;box-shadow:0 10px 30px #1d254433;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;max-width:min(380px,calc(100vw - 40px))}
+.toast.show{opacity:1;transform:translateY(0)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#22294466;z-index:40;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:#fff;border-radius:20px;padding:22px;max-width:560px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 20px 60px #25284b33}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h3{margin:0;font-size:16px}
+.close-btn{border:0;background:#f1f2f8;border-radius:9px;width:30px;height:30px;color:#7d86a1}
+@media(max-width:1050px){.app{grid-template-columns:205px minmax(0,1fr);padding:15px;gap:15px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{display:block;padding:12px}.sidebar{height:auto;min-height:0;position:static;padding:12px;margin-bottom:15px}.brand{padding:2px 6px 12px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto;padding-bottom:2px}.nav button{white-space:nowrap;padding:10px 12px;font-size:12px}.main{width:100%}.topbar{margin-bottom:15px}.page-title{font-size:21px}.date-pill{display:none}.hero{padding:22px}.hero h2{font-size:21px}.content-grid,.section-grid{grid-template-columns:1fr}.quick-tips{grid-template-columns:1fr}.data-grid{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr}.result-grid .full{grid-column:auto}.toolbar .input{max-width:none;flex:1 1 100%}.toolbar .select{flex:1}.task-actions{margin-top:8px}.task-card{flex-wrap:wrap}}
+@media(min-width:761px) and (max-width:900px){.content-grid,.section-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">矿</div>
+      <div><div class="brand-name">矿小智</div><div class="brand-sub">MINESMART CAMPUS AI</div></div>
+    </div>
+    <div class="nav-label">工作空间</div>
+    <nav class="nav" aria-label="主导航">
+      <button class="active" data-page="dashboard"><span class="nav-icon">▦</span>工作台</button>
+      <button data-page="parse"><span class="nav-icon">✦</span>通知解析</button>
+      <button data-page="tasks"><span class="nav-icon">☑</span>我的任务</button>
+      <button data-page="archive"><span class="nav-icon">▤</span>通知档案</button>
+      <button data-page="data"><span class="nav-icon">⇩</span>数据中心</button>
+    </nav>
+    <div class="side-bottom">
+      <strong>✨ 让通知更有条理</strong>
+      <p>把重要信息变成清晰的行动计划。你的数据默认保存在当前浏览器中。</p>
+      <button id="sideParse">＋ 解析一条通知</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 class="page-title" id="pageTitle">工作台</h1><div class="page-sub" id="pageSub">今天也要有条理地完成每一件事。</div></div>
+      <div class="top-actions"><div class="date-pill" id="todayLabel"></div><div class="avatar">矿</div></div>
+    </header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-tag">MINESMART · CAMPUS ASSISTANT</div>
+          <h2>校园通知太多？<br>让矿小智帮你理清头绪。</h2>
+          <p>粘贴通知原文，快速提取截止日期、地点和材料要求，再把重要事项整理成自己的任务清单。</p>
+          <div class="hero-buttons">
+            <button class="btn btn-white" data-go="parse">✦ 开始解析通知</button>
+            <button class="btn btn-glass" id="enableReminder">♧ 开启浏览器提醒</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><div class="stat-top"><span>全部任务</span><span class="stat-icon" style="background:#efedff;color:#786be7">▤</span></div><div class="stat-value" id="statAll">0</div><div class="stat-note">已纳入管理的事项</div></div>
+        <div class="stat-card"><div class="stat-top"><span>待完成</span><span class="stat-icon" style="background:#eaf8f3;color:#40ae8d">◷</span></div><div class="stat-value" id="statPending">0</div><div class="stat-note">等待你处理的任务</div></div>
+        <div class="stat-card"><div class="stat-top"><span>已完成</span><span class="stat-icon" style="background:#edf5ff;color:#5b9edc">✓</span></div><div class="stat-value" id="statDone">0</div><div class="stat-note">已经完成的任务</div></div>
+        <div class="stat-card"><div class="stat-top"><span>已逾期</span><span class="stat-icon" style="background:#fff0f1;color:#d97884">!</span></div><div class="stat-value" id="statOverdue">0</div><div class="stat-note">请优先检查这些事项</div></div>
+      </div>
+
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">接下来要做</h3><div class="panel-desc">优先展示未完成且临近截止的任务</div></div><button class="text-link" data-go="tasks">查看全部 →</button></div>
+          <div class="task-list" id="upcomingTasks"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">最近的通知</h3><div class="panel-desc">你保存的校园通知档案</div></div><button class="text-link" data-go="archive">全部通知 →</button></div>
+          <div id="recentNotices"></div>
+        </div>
+      </div>
+      <div class="quick-tips">
+        <div class="tip-card"><div class="tip-icon">📝</div><strong>一键提取重点</strong><span>识别通知中的日期、地点、报名要求和材料线索。</span></div>
+        <div class="tip-card"><div class="tip-icon">🎯</div><strong>自动拆解任务</strong><span>把一整段通知转化成容易执行的小步骤。</span></div>
+        <div class="tip-card"><div class="tip-icon">🌱</div><strong>数据由你掌控</strong><span>支持本地保存、备份和导出，不需要注册账号。</span></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-parse">
+      <div class="section-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">通知智能解析</h3><div class="panel-desc">上传文件、图片或粘贴文字，矿小智帮你提炼关键信息</div></div><span class="pill">文件导入修复 · 示例文本清理 · V1.4</span></div>
+          <div class="file-import-panel">
+            <div class="panel-head" style="margin-bottom:10px">
+              <div><h3 class="panel-title">📎 文件 / 图片导入</h3><div class="panel-desc">群文件、PDF通知、表格或官网截图都可以尝试导入</div></div>
+              <span class="pill mint">V1.2 新功能</span>
+            </div>
+            <div class="upload-zone" id="noticeDropZone" role="button" tabindex="0" aria-label="选择或拖入通知文件">
+              <div class="upload-icon">☁️</div>
+              <strong>点击选择文件，或将文件拖到这里</strong>
+              <span>支持 PDF、DOCX、旧版DOC（需先转换）、XLSX、XLS、TXT、PNG、JPG、JPEG、WEBP<br>最多同时选择 5 个文件，单个文件不超过 15MB</span>
+            </div>
+            <input type="file" id="noticeFiles" accept=".pdf,.doc,.docx,.xlsx,.xls,.txt,.png,.jpg,.jpeg,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,image/png,image/jpeg,image/webp" multiple hidden>
+            <div class="file-toolbar">
+              <button class="btn btn-soft btn-small" id="chooseNoticeFiles">选择文件</button>
+              <button class="btn btn-primary btn-small" id="extractNoticeFiles" disabled>读取文件并提取文字</button>
+              <button class="btn btn-line btn-small" id="clearNoticeFiles" disabled>清除文件</button>
+            </div>
+            <div class="file-list" id="noticeFileList"><div class="hint">尚未选择文件。</div></div>
+            <div class="import-status" id="importStatus" aria-live="polite"></div>
+            <progress class="import-progress" id="importProgress" max="100" value="0" hidden></progress>
+            <div class="file-note">说明：PDF优先提取文字层；扫描版PDF和图片使用中文OCR。首次OCR需联网下载中文识别模型。Word .docx可直接读取；旧版二进制 .doc暂不能在浏览器中直接解析，请用Word/WPS打开后选择“另存为→Word文档（.docx）”，再上传转换后的文件；也可另存为TXT。PPT暂不支持。解析后请人工核对识别结果。</div>
+          </div>
+          <div class="field"><label for="noticeText">通知原文</label><textarea class="textarea" id="noticeText" placeholder="请粘贴或输入学校、学院、社团发布的通知正文；也可以先上传通知文件，再检查提取结果。"></textarea><div class="hint">建议粘贴完整通知。解析结果仅作为信息提取参考，请以官方通知原文为准。</div></div>
+          <div class="parse-actions">
+            <button class="btn btn-primary" id="parseBtn">✦ 开始智能解析</button>
+            <button class="btn btn-soft" id="sampleBtn">载入示例通知</button>
+            <button class="btn btn-line" id="clearInputBtn">清空</button>
+          </div>
+          <div class="result-box" id="parseResult">
+            <div class="result-head"><strong>✨ 解析结果 · 请核对后保存</strong><span class="pill mint">可编辑</span></div>
+            <div class="result-grid">
+              <div class="field full"><label for="rTitle">通知标题</label><input class="input" id="rTitle"></div>
+              <div class="field"><label for="rCategory">通知类别</label><select class="select" id="rCategory"><option>竞赛</option><option>讲座</option><option>活动</option><option>学习</option><option>评奖</option><option>其他</option></select></div>
+              <div class="field"><label for="rDate">截止日期</label><input class="input" id="rDate" type="date"></div>
+              <div class="field"><label for="rLocation">活动地点</label><input class="input" id="rLocation" placeholder="未识别到可留空"></div>
+              <div class="field"><label for="rMethod">报名/提交方式</label><input class="input" id="rMethod" placeholder="未识别到可留空"></div>
+              <div class="field full"><label for="rMaterials">所需材料清单 / 关键要求</label><textarea class="textarea" id="rMaterials" style="min-height:120px" placeholder="系统会尽量提取完整材料要求，也可以手动补充"></textarea><div class="hint" id="materialsHint" style="margin-top:5px"></div></div>
+            </div>
+            <div style="font-size:12px;font-weight:800;margin:15px 0 7px">根据本条通知生成的待办任务</div>
+            <div class="hint" id="taskHint" style="margin:-2px 0 8px"></div>
+            <div class="generated-tasks" id="generatedTasks"></div>
+            <div class="parse-actions"><button class="btn btn-primary" id="saveNoticeBtn">保存通知并创建任务</button><button class="btn btn-line" id="cancelResultBtn">取消</button></div>
+            <div class="hint" id="dateHint" style="margin-top:9px"></div>
+          </div>
+        </div>
+        <div>
+          <div class="info-card"><h3>💡 使用小贴士</h3><p>可以直接上传群里的PDF、DOCX、XLSX文件或官网截图。系统会先读取文件文字或进行中文OCR，再把识别内容填入下方文本框供你核对。</p></div>
+          <div class="panel">
+            <h3 class="panel-title">解析会做什么？</h3>
+            <div class="step"><div class="step-num">1</div><div><b>识别通知主题</b>从标题和正文中推断通知名称与类别。</div></div>
+            <div class="step"><div class="step-num">2</div><div><b>提取关键信息</b>识别明确写出的日期、地点、报名方式和材料关键词。</div></div>
+            <div class="step"><div class="step-num">3</div><div><b>拆分行动步骤</b>根据通知内容生成建议任务，供你勾选和修改。</div></div>
+            <div class="footer-note">文件读取、OCR和规则解析在当前浏览器中完成；首次使用需要联网加载解析程序及中文识别模型。通知内容不会由本版本主动上传到矿小智服务器。解析结果仅供参考，请以官方原文为准。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-tasks">
+      <div class="panel">
+        <div class="panel-head"><div><h3 class="panel-title">我的任务清单</h3><div class="panel-desc">管理所有由通知生成或手动添加的待办事项</div></div><button class="btn btn-primary btn-small" id="showAddTask">＋ 添加任务</button></div>
+        <div class="toolbar">
+          <input class="input" id="taskSearch" placeholder="搜索任务名称或通知来源…">
+          <select class="select" id="taskFilter"><option value="all">全部任务</option><option value="pending">待完成</option><option value="done">已完成</option><option value="overdue">已逾期</option></select>
+          <select class="select" id="taskCategory"><option value="all">全部类别</option><option>竞赛</option><option>讲座</option><option>活动</option><option>学习</option><option>评奖</option><option>其他</option></select>
+        </div>
+        <div id="taskList"></div>
+      </div>
+      <div class="panel" id="addTaskPanel" style="display:none;margin-top:15px">
+        <div class="panel-head"><div><h3 class="panel-title">添加一项任务</h3><div class="panel-desc">也可以手动记录临时事项</div></div><button class="text-link" id="hideAddTask">收起 ×</button></div>
+        <div class="result-grid">
+          <div class="field full"><label for="manualTitle">任务名称</label><input class="input" id="manualTitle" placeholder="例如：提交竞赛报名材料"></div>
+          <div class="field"><label for="manualDate">截止日期</label><input class="input" id="manualDate" type="date"></div>
+          <div class="field"><label for="manualCategory">任务类别</label><select class="select" id="manualCategory"><option>其他</option><option>竞赛</option><option>讲座</option><option>活动</option><option>学习</option><option>评奖</option></select></div>
+        </div>
+        <button class="btn btn-primary" id="addTaskBtn">保存任务</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-archive">
+      <div class="panel">
+        <div class="panel-head"><div><h3 class="panel-title">通知档案</h3><div class="panel-desc">保存过的通知原文和结构化信息</div></div><span class="pill" id="noticeCount">0 条通知</span></div>
+        <div class="toolbar"><input class="input" id="noticeSearch" placeholder="搜索通知标题或原文…"></div>
+        <div id="noticeList"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-data">
+      <div class="panel" style="margin-bottom:16px">
+        <h3 class="panel-title">数据中心</h3><div class="panel-desc">管理你的本地数据，建议定期备份</div>
+        <div class="data-grid" style="margin-top:17px">
+          <div class="data-card"><div class="big-icon">📦</div><h3>备份全部数据</h3><p>将通知档案和任务保存为JSON文件，换电脑时可以恢复。</p><button class="btn btn-primary btn-small" id="exportJson">导出JSON备份</button></div>
+          <div class="data-card"><div class="big-icon">📊</div><h3>导出任务表格</h3><p>把任务清单导出为CSV文件，可使用Excel或表格软件打开。</p><button class="btn btn-soft btn-small" id="exportCsv">导出CSV</button></div>
+          <div class="data-card"><div class="big-icon">🗓️</div><h3>导出日历文件</h3><p>将带有截止日期的任务导出为ICS日历文件。</p><button class="btn btn-mint btn-small" id="exportIcs">导出ICS日历</button></div>
+          <div class="data-card"><div class="big-icon">♻️</div><h3>恢复备份数据</h3><p>选择之前导出的JSON备份文件，恢复通知和任务。</p><button class="btn btn-line btn-small" id="importJsonBtn">选择备份文件</button><input type="file" id="importJsonFile" accept=".json,application/json" hidden></div>
+        </div>
+        <div class="footer-note">数据默认保存在当前浏览器的 LocalStorage 中。清理浏览器数据、使用无痕模式或更换设备可能导致数据丢失，请及时导出备份。导入备份会覆盖当前数据，操作前请先备份。</div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3 class="panel-title">数据概况</h3><div class="panel-desc">当前浏览器中保存的数据数量</div></div></div>
+        <div class="stats" style="margin:0">
+          <div class="stat-card"><div class="stat-top">通知档案</div><div class="stat-value" id="dataNotices">0</div></div>
+          <div class="stat-card"><div class="stat-top">任务总数</div><div class="stat-value" id="dataTasks">0</div></div>
+          <div class="stat-card"><div class="stat-top">已完成任务</div><div class="stat-value" id="dataDone">0</div></div>
+          <div class="stat-card"><div class="stat-top">待完成任务</div><div class="stat-value" id="dataPending">0</div></div>
+        </div>
+        <button class="btn btn-danger btn-small" id="clearAll" style="margin-top:15px">清空本地全部数据</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">通知详情</h3><button class="close-btn" id="modalClose">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// V1.4 更新记录（2026-11-29）：
+// 1. 修复初始化时残留的示例通知赋值，页面首次打开时通知原文保持为空。
+// 2. 示例通知仅由“载入示例通知”按钮主动填入；移除文本框内的示例占位正文。
+// 3. 上传真实文件时，如当前内容为示例通知则自动替换，避免示例混入真实通知。
+// 4. 明确识别旧版Word .doc并给出WPS/Word转存.docx或TXT的步骤；.docx仍可直接解析。
+// 以下为V1.3历史更新记录：
+// 1. 扩展材料段落识别，支持多种材料标题、跨行清单及附件关键词；提高提取长度上限。
+// 2. 将材料拆分为可核对的项目，提示用户检查缺失项。
+// 3. 根据通知中的实际动作、材料项目、报名/提交要求生成差异化任务，不再固定生成六项模板。
+// 4. 在解析结果区增加材料识别提示和本次任务生成说明。
+// 以下为V1.2历史更新记录：
+// 1. 新增PDF、DOCX、XLSX/XLS、TXT、PNG/JPG/JPEG/WEBP文件导入。
+// 2. 图片及扫描版PDF支持中文OCR；PDF优先提取文字层，扫描页OCR最多5页。
+// 3. 文件内容在浏览器本地读取，提取文字后复用V1.1通知解析和任务生成流程。
+// 4. 通知档案记录来源文件名；增加文件数量、体积和格式提示。
+// 以下为V1.1历史更新记录：
+// 1. 修复通知保存流程，确保解析生成的通知与任务写入 LocalStorage。
+// 2. 增强日期识别，支持中文日期与 YYYY-MM-DD / YYYY/MM/DD / YYYY.MM.DD。
+// 3. 多个日期无法判断截止日期时不再擅自选择，提示用户人工核对。
+// 4. 优化标题、地点、报名方式、材料字段提取及任务建议。
+(() => {
+"use strict";
+const STORAGE_KEY = "minexiaozhi_v1_data";
+const REMINDER_KEY = "minexiaozhi_reminders";
+const pageInfo = {
+  dashboard:["工作台","今天也要有条理地完成每一件事。"],
+  parse:["通知解析","把通知原文转化成清晰的关键信息和行动步骤。"],
+  tasks:["我的任务","管理待办事项，逐项完成自己的计划。"],
+  archive:["通知档案","回顾已经保存的校园通知和解析结果。"],
+  data:["数据中心","备份、导入和导出你的本地数据。"]
+};
+let state = {notices:[],tasks:[]};
+let draft = null;
+let toastTimer = null;
+let selectedNoticeFiles = [];
+let importedNoticeFiles = [];
+let noticeFilesProcessed = false;
+let sampleNoticeLoaded = false;
+
+const $ = id => document.getElementById(id);
+const todayISO = () => {
+  const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const fmtDate = iso => {
+  if(!iso) return "未设置日期";
+  const p = iso.split("-"); return p.length===3 ? `${p[0]}年${Number(p[1])}月${Number(p[2])}日` : iso;
+};
+const isOverdue = task => !!task.dueDate && task.dueDate < todayISO() && !task.done;
+const categoryColor = c => ({竞赛:"",讲座:"mint",活动:"orange",学习:"mint",评奖:"orange",其他:""})[c] || "";
+function showToast(message){
+  const el=$("toast"); el.textContent=message; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
+}
+function loadData(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){const parsed=JSON.parse(raw);state={notices:Array.isArray(parsed.notices)?parsed.notices:[],tasks:Array.isArray(parsed.tasks)?parsed.tasks:[]};}
+  }catch(e){console.warn("读取本地数据失败",e);state={notices:[],tasks:[]};showToast("本地数据读取失败，已载入空白工作区");}
+}
+function saveData(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){showToast("保存失败：浏览器存储空间可能不足");}}
+function goPage(name){
+  if(!pageInfo[name]) return;
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  $("pageTitle").textContent=pageInfo[name][0];$("pageSub").textContent=pageInfo[name][1];
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name==="tasks") renderTasks();
+  if(name==="archive") renderNotices();
+}
+function detectCategory(text){
+  if(/竞赛|比赛|创新创业|挑战杯|数学建模/.test(text)) return "竞赛";
+  if(/讲座|报告会|学术报告|论坛/.test(text)) return "讲座";
+  if(/奖学金|评优|评奖|荣誉称号/.test(text)) return "评奖";
+  if(/考试|课程|作业|补考|选课/.test(text)) return "学习";
+  if(/报名|活动|志愿|招募|实践/.test(text)) return "活动";
+  return "其他";
+}
+function extractDates(text){
+  const found=[];
+  const patterns=[
+    {re:/(20\d{2})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/g,year:true},
+    {re:/(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/g,year:true},
+    {re:/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?/g,year:false},
+    {re:/\b(\d{1,2})[./-](\d{1,2})(?!\d)/g,year:false}
+  ];
+  const currentYear=new Date().getFullYear();
+  const deadlineWords=/截止日期|截止时间|报名截止|提交截止|申报截止|交稿截止|交件截止|完成期限|最后期限|截止|截至|最晚|前提交|前报名|前完成/;
+  patterns.forEach(p=>{
+    let m;
+    while((m=p.re.exec(text))!==null){
+      let y,mo,day;
+      if(p.year){y=Number(m[1]);mo=Number(m[2]);day=Number(m[3]);}
+      else{y=currentYear;mo=Number(m[1]);day=Number(m[2]);}
+      if(mo<1||mo>12||day<1||day>31) continue;
+      const date=new Date(y,mo-1,day);
+      if(date.getFullYear()!==y||date.getMonth()!==mo-1||date.getDate()!==day) continue;
+      const iso=`${y}-${String(mo).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      const start=m.index,end=start+m[0].length;
+      const lineStart=text.lastIndexOf("\n",start-1)+1;
+      const lineEnd=text.indexOf("\n",end);
+      const line=text.slice(lineStart,lineEnd<0?text.length:lineEnd);
+      const localStart=start-lineStart;
+      const localEnd=end-lineStart;
+      const before=line.slice(Math.max(0,localStart-22),localStart);
+      const after=line.slice(localEnd,Math.min(line.length,localEnd+14));
+      const deadlineBefore=/(截止|截至|最晚|最后期限|完成期限)[^，,；;。]{0,12}$/.test(before);
+      const deadlineAfter=/^[^，,；;。]{0,8}(截止|截至|前完成|前提交|前报名)/.test(after);
+      found.push({
+        iso,start,explicitYear:p.year,raw:m[0],
+        deadline:deadlineBefore||deadlineAfter
+      });
+    }
+  });
+  const byDate=new Map();
+  found.sort((a,b)=>a.start-b.start).forEach(x=>{
+    const previous=byDate.get(x.iso);
+    if(!previous || (x.deadline&&!previous.deadline) || (x.explicitYear&&!previous.explicitYear)){
+      byDate.set(x.iso,x);
+    }
+  });
+  const unique=[...byDate.values()].sort((a,b)=>a.start-b.start);
+  const deadlines=unique.filter(x=>x.deadline);
+  let chosen=null;
+  if(deadlines.length){
+    chosen=[...deadlines].sort((a,b)=>a.iso.localeCompare(b.iso))[0];
+  }else if(unique.length===1){
+    chosen=unique[0];
+  }
+  return {all:unique,deadlines,chosen};
+}
+function extractLine(text, labels){
+  const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const labelPattern=labels.join("|");
+  const pattern=new RegExp("(?:^|[，,；;\\s])(?:"+labelPattern+")\\s*[:：为是]\\s*(.+)$");
+  for(const line of lines){
+    const match=line.match(pattern);
+    if(match && match[1]){
+      const value=match[1].replace(/[。；;，,]+$/g,"").trim();
+      if(value) return value.slice(0,160);
+    }
+  }
+  return "";
+}
+function makeTitle(text){
+  const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const titleLine=lines.find(x=>/^(关于|【|\[).*(通知|公告)/.test(x) || /(通知|公告)$/.test(x));
+  let line=titleLine || lines.find(x=>!/^各(学院|位|单位)|^同学|^老师|^为进一步|^现将/.test(x)) || lines[0] || "未命名校园通知";
+  line=line.replace(/^[【\[]|[】\]]$/g,"").trim();
+  return line.length>42?line.slice(0,40)+"…":line;
+}
+function cleanNoticeContent(text){
+  return String(text||"")
+    .replace(/\r\n?/g,"\n")
+    .replace(/\u00a0/g," ")
+    .replace(/[ \t]+/g," ")
+    .replace(/\n{3,}/g,"\n\n")
+    .trim();
+}
+function splitNoticeClauses(text){
+  return cleanNoticeContent(text)
+    .replace(/[•●▪◆◇]/g,"\n")
+    .replace(/([。；;])\s*/g,"$1\n")
+    .split(/\n+/)
+    .map(x=>x.replace(/^[\s\-—–·•●▪◆◇*]+/,"").trim())
+    .filter(Boolean);
+}
+function extractMaterialDetails(text){
+  const source=cleanNoticeContent(text);
+  const headingRe=/(?:所需材料|需提交(?:的)?材料|应提交(?:的)?材料|提交材料|申报材料|报名材料|申请材料|材料清单|报送材料|附件材料|材料要求|需提供材料|提交文件|附件清单|作品材料|附件[一二三四五六七八九十0-9]*)\s*[:：]?/;
+  const stopRe=/(?:报名方式|提交方式|报名渠道|报名时间|截止时间|截止日期|活动时间|活动地点|举办地点|联系人|联系方式|注意事项|其他事项|工作安排|评审办法|申报对象|参与对象|咨询方式|活动安排|实施步骤|评分标准|报名条件|申报条件)\s*[:：]/;
+  const actionStartRe=/^(?:请|请于|请各|各学院|各单位|须于|应于|务必|注意|联系人|咨询电话|报名方式|提交方式|登录|扫码|完成报名|评审结果)/;
+  const definiteActionStartRe=/^(?:请下载|请填写|请将|请于|请登录|请扫码|请在|各学院须|各单位须|务必于)/;
+  const materialKeywordRe=/(项目计划书|商业计划书|团队成员信息表|指导教师|报名表|申请表|汇总表|承诺书|身份证|学生证|成绩单|证件照|证明|获奖证书|作品文件|作品材料|附件|签字确认书|盖章|复印件|扫描件|电子版|纸质版|PDF格式|Word格式|Excel格式)/;
+  const lines=source.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const sections=[];
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    const heading=line.match(headingRe);
+    if(!heading) continue;
+    let inline=line.slice((heading.index||0)+heading[0].length).trim();
+    const inlineStops=[];
+    stopRe.lastIndex=0;
+    const inlineStop=stopRe.exec(inline);
+    if(inlineStop) inlineStops.push(inlineStop.index);
+    const actionStop=/(?:请下载|请填写|请将|请于|请登录|请扫码|务必于)/.exec(inline);
+    if(actionStop) inlineStops.push(actionStop.index);
+    if(inlineStops.length) inline=inline.slice(0,Math.min(...inlineStops)).trim();
+    if(inline) sections.push(inline);
+    for(let j=i+1;j<lines.length;j++){
+      const next=lines[j].trim();
+      if(stopRe.test(next)) break;
+      if(definiteActionStartRe.test(next) || (actionStartRe.test(next) && !materialKeywordRe.test(next))) break;
+      if(!materialKeywordRe.test(next) && !/^[0-9一二三四五六七八九十]+[.、)）]/.test(next) && !/^[-—·•●▪◆]/.test(next)){
+        if(sections.length && !/^(?:（|[(【])/.test(next)) break;
+      }
+      sections.push(next);
+    }
+  }
+  let candidates=[];
+  if(!sections.length){
+    candidates=splitNoticeClauses(source).filter(line=>
+      materialKeywordRe.test(line) &&
+      !/^(?:请下载|请填写|请将|请于|完成报名|报名方式|提交方式|评审结果|结果将在|登录|扫码)/.test(line) &&
+      !/(?:交至|发送至|上传至|登录.{0,12}(?:系统|平台)|结果将在)/.test(line)
+    );
+  }
+  const combined=sections.length?sections:candidates;
+  const unique=[];
+  const seen=new Set();
+  combined.forEach(item=>{
+    const value=String(item).replace(/^[\s\-—–·•●▪◆◇*0-9一二三四五六七八九十.、)）(（]+/g,"").trim();
+    const key=value.replace(/\s+/g,"").slice(0,300);
+    if(value && key && !seen.has(key)){seen.add(key);unique.push(value);}
+  });
+  return unique.join("\n").slice(0,1800);
+}
+function extractMaterialItems(materialText){
+  if(!materialText) return [];
+  const cleaned=String(materialText)
+    .replace(/(?:所需材料|需提交(?:的)?材料|应提交(?:的)?材料|提交材料|申报材料|报名材料|申请材料|材料清单|报送材料|附件材料|材料要求|需提供材料|提交文件|附件清单|作品材料)\s*[:：]?/g,"")
+    .replace(/(?:材料如下|具体如下|清单如下|包括)\s*[:：]?/g,"");
+  const blacklist=/(?:请下载|请填写|请将|请于|结果将在|评审结果|登录.{0,12}(?:系统|平台)|扫码报名|完成报名|交至|发送至|报名方式|提交方式|注意事项)/;
+  const items=cleaned
+    .split(/\n+|[、，,；;]+/)
+    .map(x=>x.replace(/^[\s\-—–·•●▪◆◇*0-9一二三四五六七八九十.、)）(（]+/g,"").trim())
+    .map(x=>x.replace(/[。；;，,]+$/g,"").trim())
+    .filter(x=>x.length>=2 && x.length<=70)
+    .filter(x=>!blacklist.test(x))
+    .filter(x=>!/(以上材料|相关材料|所需材料|材料清单|具体要求|请知悉|详见附件)$/.test(x));
+  const result=[];
+  const seen=new Set();
+  items.forEach(item=>{
+    const key=item.replace(/\s+/g,"");
+    if(!seen.has(key)){seen.add(key);result.push(item);}
+  });
+  return result.slice(0,8);
+}
+function buildNoticeTasks(text,materialText,materialItems,requirements,method,dueDate,category){
+  const tasks=[];
+  const seen=new Set();
+  const add=(title,source)=>{
+    let value=String(title||"").replace(/\s+/g," ").trim();
+    value=value.replace(/^[，,；;。:：\s]+|[，,；;。:：\s]+$/g,"");
+    if(value.length>62) value=value.slice(0,59)+"…";
+    if(value.length<4) return;
+    const key=value.replace(/[，。；;：:、\s]/g,"").toLowerCase();
+    if(seen.has(key)) return;
+    seen.add(key);
+    tasks.push({id:uid(),title:value,selected:true,source:source||"notice"});
+  };
+
+  // Material list items become individual, traceable preparation tasks.
+  materialItems.forEach(item=>add("准备并核对："+item,"material"));
+
+  // Convert only actual instructions into tasks; skip descriptive headings and dates.
+  const infoLineRe=/^(?:关于.*(?:通知|公告)|(?:报名|申请|参赛|申报)对象|(?:报名|提交|申报|申请)?截止(?:时间|日期)?|活动时间|活动地点|举办地点|会议地点|地点|地址|通知对象|评审结果|结果公示|工作背景|活动背景|申报材料|所需材料|提交材料|报名材料|申请材料|材料清单|附件清单|材料要求)/;
+  const actionRe=/(?:下载|填写|提交|上传|报名|申报|缴纳|支付|打印|签字|盖章|扫描|发送|邮件|联系|确认|核对|准备|制作|完善|汇总|打包|参加|出席|登录|扫码|注册|预约|领取|补交|修改|审核|答辩|演示|签到|培训|测试|报送|交至|递交|邮寄|寄送|交回|发送至|加入群|回复|完成并)/;
+  splitNoticeClauses(text).forEach(clause=>{
+    if(infoLineRe.test(clause)) return;
+    const clauseItem=clause.replace(/^[\s0-9一二三四五六七八九十.、)）\-—–·•●▪◆◇*]+/g,"").trim();
+    if(materialItems.some(item=>item.replace(/\s+/g,"")===clauseItem.replace(/\s+/g,""))) return;
+    if(/^(?:报名方式|报名渠道|提交方式|申请方式|参与方式)\s*[:：]/.test(clause)){
+      const detail=clause.replace(/^(?:报名方式|报名渠道|提交方式|申请方式|参与方式)\s*[:：]\s*/,"").trim();
+      if(detail) add(/提交|上传|报送/.test(detail)?"按通知指定方式提交材料："+detail:"按通知指定渠道完成报名："+detail,"method");
+      return;
+    }
+    if(!actionRe.test(clause)) return;
+    let task=clause
+      .replace(/^(?:各学院|各单位|各位同学|全体同学|请各单位|请各学院|请同学们|请各位同学|请|务请|须|应当|需要)\s*/,"")
+      .replace(/^(?:工作要求|办理方式)\s*[:：]\s*/,"")
+      .trim();
+    if(task.length<5) return;
+    if(/^(?:报名时间|截止时间|截止日期|活动时间|活动地点)/.test(task)) return;
+    add(task,"action");
+  });
+
+  // Add a contextual step only when the notice explicitly contains that requirement.
+  if(/面向|申报对象|报名对象|参赛对象|资格条件|参与条件|申请条件/.test(text) &&
+     !tasks.some(t=>/资格|条件|对象/.test(t.title))){
+    add("对照通知核实本人或团队是否符合参与条件","context");
+  }
+  if(/报名|申报|申请|登记/.test(text) && !tasks.some(t=>/报名|申报|申请|登记/.test(t.title))){
+    add(method ? "按通知指定渠道完成报名或申报" : "根据通知要求完成报名或申报","context");
+  }
+  if(/提交|上传|报送|交稿|交件/.test(text) && !tasks.some(t=>/提交|上传|报送|交稿|交件/.test(t.title))){
+    add("按通知要求检查并提交最终材料","context");
+  }
+  if(/讲座|报告会|学术报告|论坛|会议|培训|活动|比赛|竞赛|答辩/.test(text) &&
+     !tasks.some(t=>/参加|出席|签到|答辩|演示/.test(t.title))){
+    add("根据通知核对时间地点并做好参加准备","context");
+  }
+  if(dueDate && tasks.length && !tasks.some(t=>/截止|之前|前完成/.test(t.title))){
+    add("在 "+dueDate+" 前完成本通知要求的事项","deadline");
+  }
+  if(!tasks.length){
+    add("核对通知中的具体要求，并确认是否需要报名或提交材料","fallback");
+    if(dueDate) add("记录截止日期："+dueDate,"deadline");
+  }
+  return tasks.slice(0,10);
+}
+function parseNotice(text){
+  const source=cleanNoticeContent(text);
+  const dates=extractDates(source);
+  const firstDate=dates.chosen;
+  const location=extractLine(source,["活动地点","举办地点","比赛地点","会议地点","地点","地址"]);
+  let method=extractLine(source,["报名方式","提交方式","报名渠道","报名链接","申请方式","参与方式"]);
+  if(!method){
+    const methodLine=splitNoticeClauses(source).find(x=>/扫码报名|线上报名|登录.{0,18}(平台|系统|网站)|通过.{0,18}(报名|提交)/.test(x));
+    if(methodLine) method=methodLine.slice(0,220);
+  }
+  const materialText=extractMaterialDetails(source);
+  const materialItems=extractMaterialItems(materialText);
+  const requirements=splitNoticeClauses(source).find(x=>/面向|对象|资格|要求|条件/.test(x))||"";
+  const title=makeTitle(source);
+  const category=detectCategory(source);
+  const tasks=buildNoticeTasks(source,materialText,materialItems,requirements,method,firstDate?firstDate.iso:"",category);
+  let dateHint;
+  if(firstDate){
+    if(dates.deadlines.length>1){
+      dateHint="识别到多个截止日期，已优先选择最早日期，请对照原文核对。";
+    }else if(!firstDate.explicitYear){
+      dateHint="识别到月日，但原文未写明年份，暂按当前年份填写，请务必核对。";
+    }else{
+      dateHint="识别到明确日期，请对照官方通知原文核对。";
+    }
+  }else if(dates.all.length>1){
+    dateHint="识别到多个日期，但无法确定哪一个是截止日期。请根据原文手动选择截止日期。";
+  }else{
+    dateHint="未识别到明确截止日期，请手动补充或留空。";
+  }
+  const materialsHint=materialItems.length
+    ? `识别到约 ${materialItems.length} 项材料/交付内容，请逐项对照原文核对；若列表不完整，可在上方手动补充。`
+    : "未能可靠识别出明确材料清单；请检查原文中的“材料/附件/提交要求”段落并手动补充。";
+  const taskHint=`本次根据通知内容生成 ${tasks.length} 项建议任务，不再使用固定任务模板。可以取消不适用任务，也可以直接编辑每条任务的文字。`;
+  return {
+    title,category,dueDate:firstDate?firstDate.iso:"",
+    location,method,materials:materialText,
+    tasks,dateHint,materialsHint,taskHint,dateCount:dates.all.length
+  };
+}
+function renderDraftTasks(){
+  $("generatedTasks").innerHTML=draft.tasks.map(t=>`<div class="generated-task"><input type="checkbox" data-draft-task="${t.id}" ${t.selected?"checked":""} aria-label="选择任务"><input class="task-edit-input" type="text" data-draft-task-title="${t.id}" value="${escapeHtml(t.title)}" aria-label="编辑任务内容"></div>`).join("");
+}
+function startParse(){
+  const text=$("noticeText").value.trim();
+  if(text.length<8){showToast("请先粘贴一段完整的通知内容");return;}
+  const parsed=parseNotice(text);
+  draft={...parsed,sourceText:text,sourceFiles:[...new Set(importedNoticeFiles)]};
+  $("rTitle").value=draft.title;$("rCategory").value=draft.category;$("rDate").value=draft.dueDate;
+  $("rLocation").value=draft.location;$("rMethod").value=draft.method;$("rMaterials").value=draft.materials;
+  $("dateHint").textContent=draft.dateHint;
+  $("materialsHint").textContent=draft.materialsHint||"";
+  $("taskHint").textContent=draft.taskHint||"";
+  renderDraftTasks();$("parseResult").classList.add("show");
+  $("parseResult").scrollIntoView({behavior:"smooth",block:"nearest"});
+  showToast("解析完成，请核对信息后保存");
+}
+function saveDraft(){
+  if(!draft)return;
+  const title=$("rTitle").value.trim();
+  if(!title){showToast("请填写通知标题");return;}
+  const selected=[...document.querySelectorAll("[data-draft-task]:checked")].map(el=>el.dataset.draftTask);
+  const tasks=draft.tasks.filter(t=>selected.includes(t.id)).map(t=>{
+    const editor=document.querySelector(`[data-draft-task-title="${t.id}"]`);
+    return {...t,title:editor&&editor.value.trim()?editor.value.trim():t.title};
+  }).filter(t=>t.title);
+  const notice={
+    id:uid(),title,category:$("rCategory").value,dueDate:$("rDate").value,
+    location:$("rLocation").value.trim(),method:$("rMethod").value.trim(),
+    materials:$("rMaterials").value.trim(),sourceText:draft.sourceText,sourceFiles:draft.sourceFiles||[],
+    createdAt:new Date().toISOString()
+  };
+  state.notices.unshift(notice);
+  tasks.forEach(t=>state.tasks.unshift({
+    id:uid(),title:t.title,dueDate:notice.dueDate,category:notice.category,
+    noticeId:notice.id,noticeTitle:notice.title,done:false,createdAt:new Date().toISOString()
+  }));
+  saveData();
+  draft=null;
+  $("parseResult").classList.remove("show");
+  $("noticeText").value="";
+  renderAll();
+  showToast(`通知已保存，并创建 ${tasks.length} 项任务`);
+  goPage("dashboard");
+}
+function taskStatus(task){
+  if(task.done)return {text:"已完成",cls:"mint"};
+  if(isOverdue(task))return {text:"已逾期",cls:"red"};
+  if(task.dueDate && task.dueDate===todayISO())return {text:"今天截止",cls:"orange"};
+  return {text:"待完成",cls:""};
+}
+function taskHTML(task,compact=false){
+  const status=taskStatus(task);
+  return `<div class="${compact?"task-row":"task-card"} ${task.done?"done":""}">
+    <input class="task-check" type="checkbox" aria-label="标记完成" data-toggle-task="${task.id}" ${task.done?"checked":""}>
+    <div class="task-main">
+      <div class="task-name">${escapeHtml(task.title)}</div>
+      <div class="task-meta"><span>${escapeHtml(task.noticeTitle||"手动添加")}</span><span>截止：${fmtDate(task.dueDate)}</span></div>
+    </div>
+    <span class="pill ${status.cls}">${status.text}</span>
+    ${compact?"":`<div class="task-actions"><button class="btn btn-line btn-small" data-edit-task="${task.id}">编辑</button><button class="btn btn-danger btn-small" data-delete-task="${task.id}">删除</button></div>`}
+  </div>`;
+}
+function renderTasks(){
+  const q=($("taskSearch")?.value||"").trim().toLowerCase();
+  const filter=$("taskFilter")?.value||"all";
+  const cat=$("taskCategory")?.value||"all";
+  let tasks=[...state.tasks];
+  if(q)tasks=tasks.filter(t=>(t.title+" "+(t.noticeTitle||"")).toLowerCase().includes(q));
+  if(cat!=="all")tasks=tasks.filter(t=>t.category===cat);
+  if(filter==="pending")tasks=tasks.filter(t=>!t.done&&!isOverdue(t));
+  if(filter==="done")tasks=tasks.filter(t=>t.done);
+  if(filter==="overdue")tasks=tasks.filter(isOverdue);
+  tasks.sort((a,b)=>(a.done-b.done)||((a.dueDate||"9999").localeCompare(b.dueDate||"9999")));
+  $("taskList").innerHTML=tasks.length?tasks.map(t=>taskHTML(t)).join(""):`<div class="empty"><div class="empty-icon">🌿</div>这里还没有符合条件的任务。<br>可以先解析一条校园通知，或手动添加任务。</div>`;
+}
+function renderNotices(){
+  const q=($("noticeSearch")?.value||"").trim().toLowerCase();
+  const notices=state.notices.filter(n=>(n.title+" "+n.sourceText).toLowerCase().includes(q));
+  $("noticeCount").textContent=`${state.notices.length} 条通知`;
+  $("noticeList").innerHTML=notices.length?notices.map(n=>`
+    <div class="archive-card">
+      <div class="archive-top"><div class="archive-title">${escapeHtml(n.title)}</div><span class="pill ${categoryColor(n.category)}">${escapeHtml(n.category||"其他")}</span></div>
+      <div class="archive-snippet">${escapeHtml((n.sourceText||"").slice(0,125))}${(n.sourceText||"").length>125?"…":""}</div>
+      <div class="archive-meta"><span>截止：${fmtDate(n.dueDate)}</span><span>地点：${escapeHtml(n.location||"未填写")}</span><span>保存于：${new Date(n.createdAt).toLocaleDateString("zh-CN")}</span></div>
+      <div class="parse-actions" style="margin-top:12px"><button class="btn btn-soft btn-small" data-view-notice="${n.id}">查看详情</button><button class="btn btn-danger btn-small" data-delete-notice="${n.id}">删除档案</button></div>
+    </div>`).join(""):`<div class="empty"><div class="empty-icon">📭</div>还没有保存的通知档案。</div>`;
+}
+function renderDashboard(){
+  const all=state.tasks.length,done=state.tasks.filter(t=>t.done).length,pending=all-done,overdue=state.tasks.filter(isOverdue).length;
+  $("statAll").textContent=all;$("statPending").textContent=pending;$("statDone").textContent=done;$("statOverdue").textContent=overdue;
+  $("dataNotices").textContent=state.notices.length;$("dataTasks").textContent=all;$("dataDone").textContent=done;$("dataPending").textContent=pending;
+  const upcoming=state.tasks.filter(t=>!t.done).sort((a,b)=>(a.dueDate||"9999").localeCompare(b.dueDate||"9999")).slice(0,5);
+  $("upcomingTasks").innerHTML=upcoming.length?upcoming.map(t=>taskHTML(t,true)).join(""):`<div class="empty"><div class="empty-icon">🎉</div>暂时没有待办任务，先享受一下轻松时刻吧！</div>`;
+  const recent=state.notices.slice(0,4);
+  $("recentNotices").innerHTML=recent.length?recent.map(n=>`<div class="notice-mini"><strong>${escapeHtml(n.title)}</strong><span>${escapeHtml(n.category||"其他")} · 截止：${fmtDate(n.dueDate)}</span></div>`).join(""):`<div class="empty" style="padding:22px 8px"><div class="empty-icon">📄</div>保存的通知会显示在这里</div>`;
+}
+function renderAll(){renderDashboard();renderTasks();renderNotices();}
+function addManualTask(){
+  const title=$("manualTitle").value.trim();
+  if(!title){showToast("请填写任务名称");return;}
+  state.tasks.unshift({id:uid(),title,dueDate:$("manualDate").value,category:$("manualCategory").value,noticeId:null,noticeTitle:"手动添加",done:false,createdAt:new Date().toISOString()});
+  saveData();$("manualTitle").value="";$("manualDate").value="";$("addTaskPanel").style.display="none";renderAll();showToast("任务添加成功");
+}
+function toggleTask(id,done){
+  const t=state.tasks.find(x=>x.id===id);if(!t)return;t.done=done;saveData();renderAll();showToast(done?"已标记为完成":"已恢复为待完成");
+}
+function deleteTask(id){
+  if(!confirm("确定删除这项任务吗？"))return;
+  state.tasks=state.tasks.filter(t=>t.id!==id);saveData();renderAll();showToast("任务已删除");
+}
+function editTask(id){
+  const t=state.tasks.find(x=>x.id===id);if(!t)return;
+  $("modalTitle").textContent="编辑任务";
+  $("modalBody").innerHTML=`<div class="field"><label>任务名称</label><input class="input" id="editTaskTitle" value="${escapeHtml(t.title)}"></div><div class="field"><label>截止日期</label><input class="input" id="editTaskDate" type="date" value="${escapeHtml(t.dueDate||"")}"></div><div class="field"><label>任务类别</label><select class="select" id="editTaskCategory">${["竞赛","讲座","活动","学习","评奖","其他"].map(c=>`<option ${t.category===c?"selected":""}>${c}</option>`).join("")}</select></div><div class="parse-actions"><button class="btn btn-primary" id="saveTaskEdit">保存修改</button></div>`;
+  openModal();
+  $("saveTaskEdit").onclick=()=>{
+    const title=$("editTaskTitle").value.trim();if(!title){showToast("任务名称不能为空");return;}
+    t.title=title;t.dueDate=$("editTaskDate").value;t.category=$("editTaskCategory").value;saveData();closeModal();renderAll();showToast("任务修改成功");
+  };
+}
+function viewNotice(id){
+  const n=state.notices.find(x=>x.id===id);if(!n)return;
+  $("modalTitle").textContent="通知档案详情";
+  $("modalBody").innerHTML=`
+    <div style="margin-bottom:12px"><span class="pill">${escapeHtml(n.category||"其他")}</span></div>
+    <h3 style="font-size:15px;line-height:1.6">${escapeHtml(n.title)}</h3>
+    <div class="archive-meta" style="margin:10px 0 15px"><span>截止：${fmtDate(n.dueDate)}</span><span>地点：${escapeHtml(n.location||"未填写")}</span></div>
+    <div style="background:#f8f8ff;border-radius:12px;padding:13px;font-size:12px;line-height:1.8;white-space:pre-wrap;max-height:230px;overflow:auto">${escapeHtml(n.sourceText||"无原文")}</div>
+    <div style="font-size:12px;font-weight:800;margin:15px 0 7px">提取信息</div>
+    <div style="font-size:12px;color:#77819c;line-height:1.9">报名方式：${escapeHtml(n.method||"未识别")}<br>材料要求：${escapeHtml(n.materials||"未识别")}<br>来源文件：${escapeHtml((n.sourceFiles||[]).join("、")||"直接粘贴文本")}</div>`;
+  openModal();
+}
+function deleteNotice(id){
+  const n=state.notices.find(x=>x.id===id);if(!n)return;
+  if(!confirm("删除这条通知档案？关联任务不会自动删除。"))return;
+  state.notices=state.notices.filter(x=>x.id!==id);saveData();renderAll();showToast("通知档案已删除");
+}
+function openModal(){$("modalBackdrop").classList.add("show")}
+function closeModal(){$("modalBackdrop").classList.remove("show")}
+function downloadFile(filename,content,type){
+  const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function exportJSON(){
+  const payload={app:"矿小智 MineSmart",version:"1.0",exportedAt:new Date().toISOString(),...state};
+  downloadFile(`矿小智数据备份_${todayISO()}.json`,JSON.stringify(payload,null,2),"application/json;charset=utf-8");showToast("JSON备份已导出");
+}
+function csvCell(v){let s=String(v??"");if(/^[=+@-]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`;}
+function exportCSV(){
+  const rows=[["任务名称","任务类别","截止日期","状态","来源通知","创建时间"],...state.tasks.map(t=>[t.title,t.category,t.dueDate,t.done?"已完成":isOverdue(t)?"已逾期":"待完成",t.noticeTitle,new Date(t.createdAt).toLocaleString("zh-CN")])];
+  const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+  downloadFile(`矿小智任务清单_${todayISO()}.csv`,csv,"text/csv;charset=utf-8");showToast("CSV任务表格已导出");
+}
+function icsEscape(s){return String(s||"").replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/;/g,"\\;").replace(/\n/g,"\\n");}
+function exportICS(){
+  const dated=state.tasks.filter(t=>t.dueDate);
+  if(!dated.length){showToast("目前没有设置截止日期的任务");return;}
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  const events=dated.map(t=>`BEGIN:VEVENT\r\nUID:${t.id}@minesmart.local\r\nDTSTAMP:${stamp}\r\nDTSTART;VALUE=DATE:${t.dueDate.replace(/-/g,"")}\r\nSUMMARY:${icsEscape(t.title)}\r\nDESCRIPTION:${icsEscape("来源："+(t.noticeTitle||"手动添加")+"；状态："+(t.done?"已完成":"待完成"))}\r\nEND:VEVENT`).join("\r\n");
+  downloadFile(`矿小智任务日历_${todayISO()}.ics`,`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MineSmart//Campus Tasks//ZH\r\nCALSCALE:GREGORIAN\r\n${events}\r\nEND:VCALENDAR`,"text/calendar;charset=utf-8");showToast("日历文件已导出");
+}
+function importJSON(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const obj=JSON.parse(reader.result);
+      if(!obj||!Array.isArray(obj.notices)||!Array.isArray(obj.tasks))throw new Error("格式不正确");
+      if(!confirm(`备份中包含 ${obj.notices.length} 条通知和 ${obj.tasks.length} 项任务。导入将覆盖当前数据，确定继续吗？`))return;
+      state={notices:obj.notices,tasks:obj.tasks};saveData();renderAll();showToast("备份恢复成功");
+    }catch(e){showToast("导入失败：请选择矿小智导出的有效JSON备份");}
+    $("importJsonFile").value="";
+  };
+  reader.readAsText(file,"UTF-8");
+}
+
+// V1.2 文件与图片解析模块：所有文件内容均在当前浏览器内读取。
+const LIB_URLS = {
+  pdf: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  mammoth: "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+  xlsx: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+  tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"
+};
+const loadedScripts = {};
+function loadExternalScript(url, globalName){
+  if(window[globalName]) return Promise.resolve(window[globalName]);
+  if(loadedScripts[url]) return loadedScripts[url];
+  loadedScripts[url] = new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=url;script.async=true;
+    script.onload=()=>{
+      if(window[globalName]) resolve(window[globalName]);
+      else reject(new Error("解析程序加载后未找到组件："+globalName));
+    };
+    script.onerror=()=>{delete loadedScripts[url];script.remove();reject(new Error("无法加载解析组件，请检查网络后重试："+globalName));};
+    document.head.appendChild(script);
+  });
+  return loadedScripts[url];
+}
+function formatFileSize(bytes){
+  if(bytes<1024) return bytes+" B";
+  if(bytes<1024*1024) return (bytes/1024).toFixed(1)+" KB";
+  return (bytes/1024/1024).toFixed(1)+" MB";
+}
+function renderSelectedNoticeFiles(){
+  const list=$("noticeFileList");
+  if(!selectedNoticeFiles.length){
+    list.innerHTML='<div class="hint">尚未选择文件。</div>';
+  }else{
+    list.innerHTML=selectedNoticeFiles.map(file=>
+      `<div class="file-item"><span class="file-item-name">📄 ${escapeHtml(file.name)}</span><span class="file-item-size">${formatFileSize(file.size)}</span></div>`
+    ).join("");
+  }
+  $("extractNoticeFiles").disabled=!selectedNoticeFiles.length||noticeFilesProcessed;
+  $("clearNoticeFiles").disabled=!selectedNoticeFiles.length;
+}
+function setImportStatus(message,percent=null){
+  $("importStatus").textContent=message||"";
+  if(percent===null){
+    $("importProgress").hidden=true;
+  }else{
+    $("importProgress").hidden=false;
+    $("importProgress").value=Math.max(0,Math.min(100,percent));
+  }
+}
+async function createChineseOcrWorker(){
+  const Tesseract=await loadExternalScript(LIB_URLS.tesseract,"Tesseract");
+  return await Tesseract.createWorker("chi_sim",1,{
+    logger:message=>{
+      if(message.status==="recognizing text"){
+        setImportStatus("正在进行中文OCR识别："+Math.round((message.progress||0)*100)+"%",null);
+      }
+    }
+  });
+}
+async function extractImageText(file,getOcrWorker){
+  const worker=await getOcrWorker();
+  const result=await worker.recognize(file);
+  return (result.data&&result.data.text)||"";
+}
+async function extractPdfText(file,getOcrWorker){
+  const pdfjsLib=await loadExternalScript(LIB_URLS.pdf,"pdfjsLib");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const data=new Uint8Array(await file.arrayBuffer());
+  const pdf=await pdfjsLib.getDocument({data}).promise;
+  const pageTexts=[];
+  const maxPages=Math.min(pdf.numPages,30);
+  let ocrPages=0;
+  for(let pageNumber=1;pageNumber<=maxPages;pageNumber++){
+    setImportStatus(`正在读取PDF：第 ${pageNumber}/${maxPages} 页`,Math.round(pageNumber/maxPages*100));
+    const page=await pdf.getPage(pageNumber);
+    const content=await page.getTextContent();
+    let text=content.items.map(item=>item.str||"").filter(Boolean).join(" ").trim();
+    if(text.length<12 && ocrPages<5){
+      const viewport=page.getViewport({scale:1.45});
+      const canvas=document.createElement("canvas");
+      const context=canvas.getContext("2d");
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+      await page.render({canvasContext:context,viewport}).promise;
+      const worker=await getOcrWorker();
+      const result=await worker.recognize(canvas);
+      text=(result.data&&result.data.text)||"";
+      ocrPages++;
+      canvas.width=0;canvas.height=0;
+    }
+    if(text) pageTexts.push(`【第${pageNumber}页】\n${text}`);
+  }
+  let output=pageTexts.join("\n\n");
+  if(pdf.numPages>30) output+="\n\n【提示】该PDF超过30页，V1.2首版仅读取前30页。";
+  if(ocrPages>=5 && pdf.numPages>5) output+="\n\n【提示】扫描版PDF的OCR最多处理5页；如仍有未识别页面，请拆分文件或上传相关页面截图。";
+  return output;
+}
+async function extractNoticeFile(file,getOcrWorker){
+  const ext=(file.name.split(".").pop()||"").toLowerCase();
+  if(ext==="txt"){
+    return await file.text();
+  }
+  if(ext==="doc"){
+    throw new Error("检测到旧版 Word .doc 格式。当前浏览器解析组件可直接读取 .docx，但不能直接解析旧版 .doc。请用 Microsoft Word 或 WPS 打开原文件，选择“文件 → 另存为/另存副本 → Word 文档（.docx）”，保存后重新上传；也可以另存为 .txt 后上传。原始文件无需删除。");
+  }
+  if(ext==="docx"){
+    const mammoth=await loadExternalScript(LIB_URLS.mammoth,"mammoth");
+    const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+    return result.value||"";
+  }
+  if(ext==="xlsx"||ext==="xls"){
+    const XLSX=await loadExternalScript(LIB_URLS.xlsx,"XLSX");
+    const workbook=XLSX.read(await file.arrayBuffer(),{type:"array"});
+    return workbook.SheetNames.map(name=>{
+      const sheetText=XLSX.utils.sheet_to_csv(workbook.Sheets[name]);
+      return `【工作表：${name}】\n${sheetText}`;
+    }).join("\n\n");
+  }
+  if(ext==="pdf"){
+    return await extractPdfText(file,getOcrWorker);
+  }
+  if(["png","jpg","jpeg","webp"].includes(ext)){
+    return await extractImageText(file,getOcrWorker);
+  }
+  throw new Error("暂不支持该文件格式");
+}
+async function processSelectedNoticeFiles(){
+  if(!selectedNoticeFiles.length){showToast("请先选择通知文件");return;}
+  const maxBytes=15*1024*1024;
+  const tooLarge=selectedNoticeFiles.filter(file=>file.size>maxBytes);
+  if(tooLarge.length){
+    showToast("以下文件超过15MB，请压缩后再上传："+tooLarge.map(f=>f.name).join("、"));
+    return;
+  }
+  $("extractNoticeFiles").disabled=true;
+  $("chooseNoticeFiles").disabled=true;
+  $("clearNoticeFiles").disabled=true;
+  let ocrWorker=null;
+  const getOcrWorker=async()=>{
+    if(!ocrWorker) ocrWorker=await createChineseOcrWorker();
+    return ocrWorker;
+  };
+  const extracted=[];
+  const errors=[];
+  try{
+    for(let i=0;i<selectedNoticeFiles.length;i++){
+      const file=selectedNoticeFiles[i];
+      setImportStatus(`正在处理 ${i+1}/${selectedNoticeFiles.length}：${file.name}`,Math.round(i/selectedNoticeFiles.length*100));
+      try{
+        const text=await extractNoticeFile(file,getOcrWorker);
+        const cleaned=String(text||"").replace(/\u0000/g,"").trim();
+        if(cleaned.length<5) throw new Error("未提取到足够文字，可能是空白文件、加密文件或图片质量过低");
+        const clipped=cleaned.length>30000?cleaned.slice(0,30000)+"\n\n【提示】该文件提取内容较长，首版已截取前30000个字符。":cleaned;
+        extracted.push(`【通知来源文件：${file.name}】\n${clipped}`);
+        importedNoticeFiles.push(file.name);
+      }catch(error){
+        errors.push(`${file.name}：${error.message||"读取失败"}`);
+      }
+    }
+  }finally{
+    if(ocrWorker){
+      try{await ocrWorker.terminate();}catch(e){}
+    }
+    $("extractNoticeFiles").disabled=!selectedNoticeFiles.length;
+    $("chooseNoticeFiles").disabled=false;
+    $("clearNoticeFiles").disabled=!selectedNoticeFiles.length;
+  }
+  if(extracted.length){
+    noticeFilesProcessed=true;
+    renderSelectedNoticeFiles();
+    const existing=sampleNoticeLoaded?"":$("noticeText").value.trim();
+    sampleNoticeLoaded=false;
+    $("noticeText").value=[existing,...extracted].filter(Boolean).join("\n\n------------------------------\n\n");
+    $("noticeText").dispatchEvent(new Event("input",{bubbles:true}));
+    setImportStatus(`成功提取 ${extracted.length} 个文件的内容，已填入通知原文框。请检查文字和日期，再点击“开始智能解析”。${errors.length?"\n未成功文件：\n"+errors.join("\n"):""}`,100);
+    showToast(`已提取 ${extracted.length} 个文件，可继续解析`);
+  }else{
+    setImportStatus("文件读取失败：\n"+errors.join("\n")+"\n请先按每个文件后面的具体提示处理；如为其他文件，再检查文件是否加密、格式是否受支持以及网络是否正常。",0);
+    showToast("未能从所选文件提取文字");
+  }
+}
+function bindNoticeFileImport(){
+  const input=$("noticeFiles");
+  const zone=$("noticeDropZone");
+  $("chooseNoticeFiles").onclick=()=>input.click();
+  zone.onclick=()=>input.click();
+  zone.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click();}};
+  input.addEventListener("change",()=>{
+    const files=Array.from(input.files||[]);
+    if(files.length>5) showToast("一次最多选择5个文件，已保留前5个");
+    selectedNoticeFiles=files.slice(0,5);
+    noticeFilesProcessed=false;
+    renderSelectedNoticeFiles();
+    setImportStatus(selectedNoticeFiles.length?"文件已选择，请点击“读取文件并提取文字”。":"",null);
+  });
+  ["dragenter","dragover"].forEach(type=>zone.addEventListener(type,e=>{
+    e.preventDefault();e.stopPropagation();zone.classList.add("dragover");
+  }));
+  ["dragleave","drop"].forEach(type=>zone.addEventListener(type,e=>{
+    e.preventDefault();e.stopPropagation();zone.classList.remove("dragover");
+  }));
+  zone.addEventListener("drop",e=>{
+    const files=Array.from(e.dataTransfer.files||[]);
+    if(files.length>5) showToast("一次最多选择5个文件，已保留前5个");
+    selectedNoticeFiles=files.slice(0,5);
+    noticeFilesProcessed=false;
+    renderSelectedNoticeFiles();
+    setImportStatus(selectedNoticeFiles.length?"文件已选择，请点击“读取文件并提取文字”。":"",null);
+  });
+  $("extractNoticeFiles").onclick=processSelectedNoticeFiles;
+  $("clearNoticeFiles").onclick=()=>{
+    selectedNoticeFiles=[];noticeFilesProcessed=false;input.value="";
+    renderSelectedNoticeFiles();setImportStatus("",null);
+  };
+  renderSelectedNoticeFiles();
+}
+
+function enableReminders(){
+  if(!("Notification" in window)){showToast("当前浏览器不支持桌面通知");return;}
+  Notification.requestPermission().then(permission=>{
+    if(permission==="granted"){showToast("浏览器提醒已开启");checkReminders();}
+    else showToast("未获得通知权限，可在浏览器设置中允许通知");
+  });
+}
+function checkReminders(){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  let sent={};try{sent=JSON.parse(localStorage.getItem(REMINDER_KEY)||"{}")}catch(e){}
+  const today=todayISO();
+  state.tasks.filter(t=>!t.done&&t.dueDate&&(t.dueDate===today||t.dueDate<today)).forEach(t=>{
+    const key=t.id+"_"+today;if(sent[key])return;
+    const title=t.dueDate<today?"有一项任务已逾期":"有一项任务今天截止";
+    try{new Notification("矿小智提醒",{body:`${t.title}（${fmtDate(t.dueDate)}）`});sent[key]=true;}catch(e){}
+  });
+  localStorage.setItem(REMINDER_KEY,JSON.stringify(sent));
+}
+function bindEvents(){
+  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.go)));
+  $("sideParse").onclick=()=>goPage("parse");
+  bindNoticeFileImport();
+  $("noticeText").addEventListener("input",()=>{sampleNoticeLoaded=false;});
+  $("parseBtn").onclick=startParse;
+  $("clearInputBtn").onclick=()=>{$("noticeText").value="";$("parseResult").classList.remove("show");draft=null;selectedNoticeFiles=[];importedNoticeFiles=[];noticeFilesProcessed=false;sampleNoticeLoaded=false;$("noticeFiles").value="";renderSelectedNoticeFiles();setImportStatus("",null);showToast("通知原文已清空");};
+  $("sampleBtn").onclick=()=>{
+    sampleNoticeLoaded=true;
+    $("noticeText").value="关于开展2026年大学生创新创业竞赛报名的通知\n各学院、各位同学：\n为培养大学生创新精神和实践能力，现组织开展大学生创新创业竞赛。\n报名对象：全日制本科生，可自由组队，每队不超过5人。\n报名截止时间：2026年11月28日。\n活动地点：南湖校区。\n报名方式：请通过学院线上报名表提交团队信息。\n所需材料：项目计划书、团队成员信息表、指导教师信息。\n请各团队在截止日期前完成报名并提交材料。";
+    showToast("示例通知已载入，可以开始解析");
+  };
+  $("cancelResultBtn").onclick=()=>{$("parseResult").classList.remove("show");draft=null;};
+  $("saveNoticeBtn").onclick=saveDraft;
+  $("generatedTasks").addEventListener("change",e=>{const id=e.target.dataset.draftTask;if(id&&draft){const t=draft.tasks.find(x=>x.id===id);if(t)t.selected=e.target.checked;}});
+  $("showAddTask").onclick=()=>{$("addTaskPanel").style.display="block";$("manualTitle").focus();};
+  $("hideAddTask").onclick=()=>{$("addTaskPanel").style.display="none";};
+  $("addTaskBtn").onclick=addManualTask;
+  ["taskSearch","taskFilter","taskCategory"].forEach(id=>$(id).addEventListener(id==="taskSearch"?"input":"change",renderTasks));
+  $("noticeSearch").addEventListener("input",renderNotices);
+  $("taskList").addEventListener("change",e=>{const id=e.target.dataset.toggleTask;if(id)toggleTask(id,e.target.checked);});
+  $("upcomingTasks").addEventListener("change",e=>{const id=e.target.dataset.toggleTask;if(id)toggleTask(id,e.target.checked);});
+  $("taskList").addEventListener("click",e=>{
+    const edit=e.target.dataset.editTask,del=e.target.dataset.deleteTask;
+    if(edit)editTask(edit);if(del)deleteTask(del);
+  });
+  $("noticeList").addEventListener("click",e=>{
+    const view=e.target.dataset.viewNotice,del=e.target.dataset.deleteNotice;
+    if(view)viewNotice(view);if(del)deleteNotice(del);
+  });
+  $("enableReminder").onclick=enableReminders;
+  $("exportJson").onclick=exportJSON;$("exportCsv").onclick=exportCSV;$("exportIcs").onclick=exportICS;
+  $("importJsonBtn").onclick=()=>$("importJsonFile").click();
+  $("importJsonFile").addEventListener("change",e=>{if(e.target.files[0])importJSON(e.target.files[0]);});
+  $("clearAll").onclick=()=>{
+    if(!confirm("确定清空当前浏览器中的全部通知和任务吗？建议先导出JSON备份。"))return;
+    state={notices:[],tasks:[]};saveData();renderAll();showToast("本地数据已清空");
+  };
+  $("modalClose").onclick=closeModal;
+  $("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkReminders();});
+}
+function init(){
+  loadData();
+  $("todayLabel").textContent=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"short"});
+  bindEvents();renderAll();checkReminders();
+}
+init();
+})();
+</script>
+</body>
+</html>
